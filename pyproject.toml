@@ -1,0 +1,30 @@
+[project]
+name = "tcc"
+version = "0.1.0"
+description = "Classification of hospitalization in dengue cases reported in SINAN: a comparison of machine learning models"
+readme = "README.md"
+authors = [
+    { name = "José Luiz", email = "joseluix4824@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "imbalanced-learn>=0.14.2",
+    "lightgbm>=4.7.0",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "shap>=0.54.1",
+    "xgboost>=3.5.0",
+]
+
+[project.scripts]
+tcc = "tcc:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.7.0",
+]
