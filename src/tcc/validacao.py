@@ -22,7 +22,7 @@ def _divisao_temporal_ok(base: pd.DataFrame) -> bool:
     )
 
 
-def validar(base: pd.DataFrame) -> list[str]:
+def validar(base: pd.DataFrame) -> None:
     preditores = list(config.PREDITORES)
     checagens = {
         "base não vazia": len(base) > 0,
@@ -43,4 +43,3 @@ def validar(base: pd.DataFrame) -> list[str]:
     falhas = [nome for nome, ok in checagens.items() if not ok]
     if falhas:
         raise AssertionError(f"Validação falhou: {falhas}")
-    return list(checagens)

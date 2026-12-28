@@ -27,8 +27,16 @@ uv run tcc                              # demais execuções: exige o mesmo arqu
 
 - `data/processed/base_analitica.parquet`: base de modelagem, com as partições
 - `data/processed/base_todas_notificacoes.parquet`: sem excluir descartados (sensibilidade)
-- `data/manifesto.json`: hash, contagens, validações, alertas e versões (**versionar no git**)
+- `data/manifesto.json`: arquivo, hash, data do download e contagens (**versionar no git**)
 - `reports/`: tabelas e figuras
+
+## Notebooks
+
+Análise descritiva, sem modelos. Rode o pipeline antes e abra com `uv run jupyter lab`.
+
+- `notebooks/01_qualidade_dos_dados.ipynb`: preenchimento, códigos e seleção dos registros
+- `notebooks/02_perfil_dos_casos.ipynb`: dicionário, perfil, local e tempo
+- `notebooks/03_hospitalizacao.ipynb`: relação das variáveis com o desfecho
 
 ## Uso na modelagem
 

@@ -1,17 +1,10 @@
 import json
-import platform
 from datetime import date
-from importlib.metadata import version
 from pathlib import Path
 
 import pandas as pd
 
 from tcc import atributos, config, divisao, exploratoria, leitura, limpeza, validacao
-
-BIBLIOTECAS = (
-    "pandas", "numpy", "pyarrow", "scikit-learn", "imbalanced-learn",
-    "xgboost", "lightgbm", "shap",
-)
 
 
 def _montar_base(dados, data_download, excluir_descartados=True):
@@ -70,7 +63,7 @@ def processar(
 
     print("Aplicando critérios e criando atributos...")
     base, fluxo, antes_desfecho, inconsistencias = _montar_base(dados, data_download)
-    validacoes = validacao.validar(base)
+    validacao.validar(base)
     todas, fluxo_todas, _, _ = _montar_base(dados, data_download, excluir_descartados=False)
     validacao.validar(todas)
     alertas = _alertas(fluxo)
@@ -92,24 +85,13 @@ def processar(
     for nome, tabela in tabelas.items():
         tabela.to_csv(config.DIR_TABELAS / f"{nome}.csv", index=False, encoding="utf-8-sig")
 
-    contagens = {
-        esquema: base.groupby(esquema)[config.ALVO].agg(["size", "sum"]).to_dict("index")
-        for esquema in ("particao", "particao_temporal")
-    }
-    manifesto |= {
+    manifesto = {
+        "arquivo": manifesto["arquivo"],
+        "sha256": manifesto["sha256"],
+        "data_download": manifesto["data_download"],
         "registros_brutos": len(bruto),
         "registros_base_analitica": len(base),
         "hospitalizados": int(base[config.ALVO].sum()),
-        "particoes": {
-            e: {k: {"n": int(v["size"]), "positivos": int(v["sum"])} for k, v in d.items()}
-            for e, d in contagens.items()
-        },
-        "inconsistencias_recodificadas": inconsistencias,
-        "validacoes_aprovadas": validacoes,
-        "alertas": alertas,
-        "semente": config.SEMENTE,
-        "python": platform.python_version(),
-        "bibliotecas": {nome: version(nome) for nome in BIBLIOTECAS},
     }
     config.MANIFESTO.write_text(
         json.dumps(manifesto, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -117,5 +99,6 @@ def processar(
 
     print(fluxo.to_string(index=False))
     print(f"Hospitalizados: {base[config.ALVO].sum()} ({base[config.ALVO].mean():.2%})")
+    print(f"Gestação recodificada como não informada: {sum(inconsistencias.values())}")
     for alerta in alertas:
         print(f"ALERTA: {alerta}")

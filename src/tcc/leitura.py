@@ -59,6 +59,5 @@ def congelar_versao(caminho: Path, destino: Path, data_download: date | None) ->
     return {
         "arquivo": caminho.name,
         "sha256": sha256,
-        "tamanho_bytes": caminho.stat().st_size,
         "data_download": data_download.isoformat(),
     }
