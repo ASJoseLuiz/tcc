@@ -1,14 +1,10 @@
-"""Constantes e parâmetros do processamento (Seções 3 e 4 do projeto)."""
-
 from pathlib import Path
 
-# Caminhos absolutos: funcionam a partir de qualquer pasta (ex.: notebooks/)
 RAIZ = Path(__file__).resolve().parents[2]
 ARQUIVO_BRUTO = RAIZ / "data/raw/DENGBR26.csv"
 DIR_PROCESSADO = RAIZ / "data/processed"
 BASE_ANALITICA = DIR_PROCESSADO / "base_analitica.parquet"
 BASE_TODAS = DIR_PROCESSADO / "base_todas_notificacoes.parquet"
-# Fora de data/processed e versionado no git: apagar os derivados não perde o hash
 MANIFESTO = RAIZ / "data/manifesto.json"
 DIR_TABELAS = RAIZ / "reports/tabelas"
 DIR_FIGURAS = RAIZ / "reports/figuras"
@@ -16,18 +12,16 @@ DIR_FIGURAS = RAIZ / "reports/figuras"
 SEMENTE = 42
 PROPORCAO_TESTE = 0.20
 
-# Critérios de inclusão (Seção 3.4)
 INTERVALO_MAXIMO_DIAS = 30
 IDADE_MAXIMA = 110
-CLASSIFICACOES_DESCARTADAS = ("5",)  # CLASSI_FIN
+CLASSIFICACOES_DESCARTADAS = ("5",)  # código 5 de CLASSI_FIN
 
-# Regras de preparação (Seções 3.5, 4.3 e 4.4)
 PERCENTIL_INTERVALO = 0.99
 FREQUENCIA_MINIMA_CATEGORIA = 0.01
 IDADE_GESTACAO_PLAUSIVEL = (10, 55)
-DIAS_MATURACAO = 60  # validação temporal
+DIAS_MATURACAO = 60  # prazo de encerramento dos casos
 
-# Faixas etárias: [limite inferior, próximo limite inferior)
+# O limite superior de cada faixa não é incluído
 FAIXAS_IDADE = (0, 2, 5, 15, 30, 45, 65, IDADE_MAXIMA + 1)
 ROTULOS_IDADE = ("0-1", "2-4", "5-14", "15-29", "30-44", "45-64", "65+")
 
@@ -48,10 +42,8 @@ COLUNAS_OBRIGATORIAS = (
     *DEMOGRAFICAS, *SINAIS, *COMORBIDADES, *GEOGRAFICAS, *TEMPORAIS,
     "HOSPITALIZ", "CLASSI_FIN",
 )
-# Só para a análise complementar de vazamento (lidas pelo prefixo)
 PREFIXO_ALARME = "ALRM_"
 
-# Nomes das variáveis na base analítica
 F_SINAIS = tuple(c.lower() for c in SINAIS)
 F_COMORBIDADES = tuple(c.lower() for c in COMORBIDADES)
 
@@ -63,7 +55,7 @@ CATEGORICAS = (
 PREDITORES = (*NUMERICAS, *CATEGORICAS)
 ALVO = "hospitalizado"
 
-# Categorias raras nunca agrupadas nestas variáveis (interesse clínico)
+# Categorias raras mantidas por interesse clínico
 PROTEGIDAS_DE_AGRUPAMENTO = ("gestante", *F_SINAIS, *F_COMORBIDADES)
 
 # Código IBGE -> (sigla, região)

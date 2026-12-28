@@ -1,5 +1,3 @@
-"""Leitura do arquivo bruto e congelamento da versão usada (Seção 3.1)."""
-
 import hashlib
 import json
 from datetime import date
@@ -20,8 +18,6 @@ def _limpar_nome(nome: str) -> str:
 
 
 def ler_bruto(caminho: Path) -> pd.DataFrame:
-    """Lê só as colunas necessárias, todas como texto (preserva zeros à esquerda)."""
-    # latin-1 nunca falha e os campos usados contêm apenas ASCII
     with caminho.open(encoding="latin-1") as arquivo:
         cabecalho = arquivo.readline()
     separador = ";" if cabecalho.count(";") > cabecalho.count(",") else ","
@@ -30,6 +26,7 @@ def ler_bruto(caminho: Path) -> pd.DataFrame:
         nome = _limpar_nome(nome)
         return nome in config.COLUNAS_OBRIGATORIAS or nome.startswith(config.PREFIXO_ALARME)
 
+    # Tudo como texto, para preservar zeros à esquerda
     df = pd.read_csv(
         caminho, sep=separador, dtype=str, keep_default_na=False,
         encoding="latin-1", usecols=usar,
@@ -43,7 +40,6 @@ def ler_bruto(caminho: Path) -> pd.DataFrame:
 
 
 def congelar_versao(caminho: Path, destino: Path, data_download: date | None) -> dict:
-    """Cria o manifesto na 1ª execução; depois, exige o mesmo arquivo (hash)."""
     sha256 = calcular_sha256(caminho)
     if destino.exists():
         manifesto = json.loads(destino.read_text(encoding="utf-8"))

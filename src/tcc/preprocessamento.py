@@ -1,12 +1,3 @@
-"""Transformações que dependem dos dados: ajustadas SOMENTE no treino.
-
-É a interface para a etapa de modelagem:
-
-    X, y = carregar_dados("treino")
-    pipe = montar_pipeline(LogisticRegression(), balanceamento="smotenc",
-                           padronizar=True)
-"""
-
 from pathlib import Path
 
 import numpy as np
@@ -28,11 +19,10 @@ BALANCEAMENTOS = ("nenhum", "pesos", "subamostragem", "smotenc")
 
 def colunas_do_conjunto(base: pd.DataFrame, conjunto: str = "principal") -> list[str]:
     colunas = list(config.PREDITORES)
-    if conjunto == "com_alarme":  # análise de vazamento (hipótese 3)
+    if conjunto == "com_alarme":
         colunas += [c for c in base.columns if c.startswith("alarme_")]
-    elif conjunto == "sem_leucopenia":  # sensibilidade (Seção 3.2)
+    elif conjunto == "sem_leucopenia":
         colunas.remove("leucopenia")
-        # a contagem também não pode incluir a leucopenia (ver carregar_dados)
     elif conjunto == "sem_contagens":
         colunas = [c for c in colunas if c not in ("n_sinais", "n_comorbidades")]
     elif conjunto != "principal":
@@ -43,11 +33,10 @@ def colunas_do_conjunto(base: pd.DataFrame, conjunto: str = "principal") -> list
 def carregar_dados(
     particao: str,
     conjunto: str = "principal",
-    esquema: str = "particao",  # ou "particao_temporal"
+    esquema: str = "particao",
     arquivo: Path = config.BASE_ANALITICA,
     semente: int | None = None,
 ) -> tuple[pd.DataFrame, pd.Series]:
-    """Com semente, refaz a divisão 80/20 (análise de estabilidade, Seção 4.6)."""
     base = pd.read_parquet(arquivo)
     if semente is not None:
         if esquema != "particao":
@@ -56,13 +45,13 @@ def carregar_dados(
     base = base[base[esquema] == particao]
     X = base[colunas_do_conjunto(base, conjunto)].copy()
     if conjunto == "sem_leucopenia":
+        # A contagem também não pode incluir a leucopenia
         X["n_sinais"] = X["n_sinais"] - (base["leucopenia"] == "sim")
     return X, base[config.ALVO]
 
 
 class PreparadorTreino(TransformerMixin, BaseEstimator):
-    """Limita o intervalo ao percentil 99 e agrupa categorias com menos de 1%."""
-
+    # O percentil 99 e as categorias raras são aprendidos só no treino
     def __init__(
         self,
         percentil=config.PERCENTIL_INTERVALO,
@@ -110,12 +99,6 @@ def montar_pipeline(
     padronizar: bool = False,
     semente: int = config.SEMENTE,
 ) -> Pipeline:
-    """Preparação -> (escala) -> (reamostragem) -> one-hot -> modelo.
-
-    padronizar=True para regressão logística e MLP. A reamostragem do imblearn
-    só ocorre no fit, nunca nas partes de validação ou no teste.
-    Em balanceamento="pesos", passe também **parametros_de_pesos(y) ao fit.
-    """
     if balanceamento not in BALANCEAMENTOS:
         raise ValueError(f"Use um de {BALANCEAMENTOS}.")
     colunas = list(conjunto_colunas or config.PREDITORES)
@@ -125,14 +108,14 @@ def montar_pipeline(
 
     passos = [("preparar", PreparadorTreino())]
     # O SMOTE-NC mede distâncias: precisa de escala mesmo nos modelos de árvore
-    # (a padronização é monotônica e não altera as divisões das árvores)
     if padronizar or balanceamento == "smotenc":
         escala = ColumnTransformer([("num", StandardScaler(), numericas)], **opcoes)
         passos.append(("escala", escala.set_output(transform="pandas")))
 
+    # O imblearn só reamostra no fit, nunca na validação ou no teste
     if balanceamento == "subamostragem":
         passos.append(("balancear", RandomUnderSampler(random_state=semente)))
-    elif balanceamento == "smotenc":  # antes do one-hot, sobre as categorias originais
+    elif balanceamento == "smotenc":
         passos.append(
             ("balancear", SMOTENC(categorical_features=categoricas, random_state=semente))
         )
@@ -144,5 +127,5 @@ def montar_pipeline(
 
 
 def parametros_de_pesos(y: pd.Series) -> dict:
-    """Pesos n / (2 n_c) da Equação 3, para pipe.fit / search.fit."""
+    # Usar com balanceamento="pesos": pipe.fit(X, y, **parametros_de_pesos(y))
     return {"modelo__sample_weight": compute_sample_weight("balanced", y)}

@@ -1,5 +1,3 @@
-"""Checagens de integridade: o processamento falha se alguma não passar."""
-
 import pandas as pd
 
 from tcc import config
@@ -14,7 +12,6 @@ def _divisao_estratificada_ok(base: pd.DataFrame) -> bool:
 
 
 def _divisao_temporal_ok(base: pd.DataFrame) -> bool:
-    """Treino inteiro antes do teste, com as duas classes em ambos."""
     grupos = base.groupby("particao_temporal")
     if not {"treino", "teste"} <= set(grupos.groups):
         return False

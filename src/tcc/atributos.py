@@ -1,9 +1,3 @@
-"""Codificação e criação de atributos (Quadro 2, Seção 3.2).
-
-Só há transformações que não "aprendem" nada com os dados. Percentil 99,
-categorias raras, padronização e one-hot ficam em preprocessamento.py.
-"""
-
 import pandas as pd
 
 from tcc import config
@@ -30,17 +24,13 @@ def _mapear(serie: pd.Series, mapa: dict[str, str]) -> pd.Series:
 
 
 def _semana_epidemiologica(datas: pd.Series) -> pd.Series:
-    """AAAASS no calendário do SINAN (domingo a sábado).
-
-    A quarta-feira da semana define o ano e o número da semana.
-    """
+    # Semana do SINAN: domingo a sábado; a quarta-feira define o ano e o número
     dias_desde_domingo = (datas.dt.day_of_week + 1) % 7
     quarta = datas + pd.to_timedelta(3 - dias_desde_domingo, unit="D")
     return (quarta.dt.year * 100 + (quarta.dt.day_of_year - 1) // 7 + 1).astype("int64")
 
 
 def construir_atributos(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Gera a base analítica e a contagem das inconsistências recodificadas."""
     base = pd.DataFrame(index=df.index)
 
     base["idade_anos"] = df["idade_anos"].astype("float64")
@@ -50,7 +40,7 @@ def construir_atributos(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]
     ).astype("str")
     base["sexo"] = _mapear(df["CS_SEXO"].str.upper(), SEXO)
 
-    # Coerência entre gestação, sexo e idade (Seção 3.5)
+    # Gestação incompatível com sexo ou idade vira não informada
     base["gestante"] = _mapear(df["CS_GESTANT"], GESTANTE)
     minimo, maximo = config.IDADE_GESTACAO_PLAUSIVEL
     gestante = base["gestante"] == "gestante"
@@ -70,7 +60,6 @@ def construir_atributos(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]
         (*config.F_SINAIS, *config.F_COMORBIDADES),
     ):
         base[nome] = _mapear(df[original], SIM_NAO)
-    # Contam apenas respostas "sim"
     base["n_sinais"] = (base[list(config.F_SINAIS)] == "sim").sum(axis=1)
     base["n_comorbidades"] = (base[list(config.F_COMORBIDADES)] == "sim").sum(axis=1)
 
@@ -83,12 +72,11 @@ def construir_atributos(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]
 
     base["dias_sintomas_notificacao"] = df["dias_sintomas_notificacao"].astype("int64")
 
-    # Sinais de alarme: SOMENTE para medir o efeito do vazamento
+    # Sinais de alarme não são preditores: só medem o efeito do vazamento
     for coluna in sorted(c for c in df.columns if c.startswith(config.PREFIXO_ALARME)):
         nome = "alarme_" + coluna.removeprefix(config.PREFIXO_ALARME).lower()
         base[nome] = _mapear(df[coluna], SIM_NAO)
 
-    # Metadados (nunca são preditores)
     base["id_mn_resi"] = df["ID_MN_RESI"].str.strip()
     base["dt_sin_pri"] = df["dt_sin_pri"]
     base["dt_notific"] = df["dt_notific"]

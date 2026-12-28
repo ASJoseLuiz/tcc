@@ -1,5 +1,3 @@
-"""Orquestração do processamento: leitura -> limpeza -> atributos -> divisão -> validação."""
-
 import json
 import platform
 from datetime import date
@@ -27,7 +25,6 @@ def _montar_base(dados, data_download, excluir_descartados=True):
 
 
 def _alertas(fluxo: pd.DataFrame) -> list[str]:
-    """Situações que não invalidam a base, mas afetam a metodologia."""
     alertas = []
     excluidos = fluxo.set_index("etapa")["excluidos"]
     if excluidos["casos prováveis"] == 0:
@@ -61,7 +58,6 @@ def _dicionario(base: pd.DataFrame) -> pd.DataFrame:
 def processar(
     arquivo: Path, data_download: date | None, sem_exploratoria: bool = False
 ) -> None:
-    """Bruto -> base analítica validada, tabelas e manifesto."""
     config.DIR_PROCESSADO.mkdir(parents=True, exist_ok=True)
     config.DIR_TABELAS.mkdir(parents=True, exist_ok=True)
 

@@ -1,5 +1,3 @@
-"""Análise exploratória (Seção 3.5)."""
-
 from itertools import combinations
 
 import matplotlib
@@ -13,7 +11,6 @@ from scipy.stats.contingency import association
 
 from tcc import config
 
-# Categoria de referência das razões de chances
 REFERENCIAS = {
     "sexo": "feminino", "gestante": "nao_gestante", "raca_cor": "branca",
     "escolaridade": "medio_completo", "regiao": "Sudeste", "uf": "SP",
@@ -51,10 +48,6 @@ def distribuicao_por_classe(base: pd.DataFrame) -> pd.DataFrame:
 
 
 def razoes_de_chances(distribuicao: pd.DataFrame) -> pd.DataFrame:
-    """OR bruta de cada categoria contra a referência, com IC 95% (Wald).
-
-    Soma 0,5 às células (correção de Haldane) quando alguma é zero.
-    """
     linhas = []
     for variavel, grupo in distribuicao.groupby("variavel", sort=False):
         grupo = grupo.set_index("categoria")
@@ -68,7 +61,7 @@ def razoes_de_chances(distribuicao: pd.DataFrame) -> pd.DataFrame:
             celulas = np.array(
                 [linha["hospitalizados"], linha["nao_hospitalizados"], c, d], dtype=float
             )
-            if (celulas == 0).any():
+            if (celulas == 0).any():  # correção de Haldane
                 celulas += 0.5
             a_, b_, c_, d_ = celulas
             log_or = np.log((a_ * d_) / (b_ * c_))
@@ -83,11 +76,8 @@ def razoes_de_chances(distribuicao: pd.DataFrame) -> pd.DataFrame:
 
 
 def v_de_cramer(base: pd.DataFrame) -> pd.DataFrame:
-    """Só registros com as duas variáveis informadas.
-
-    Poucas linhas 'nao_informado' em comum bastam para levar o V a ~0,7.
-    """
     linhas = []
+    # Poucas linhas 'nao_informado' em comum inflariam o V
     informado = base[list(config.CATEGORICAS)] != "nao_informado"
     for a, b in combinations(config.CATEGORICAS, 2):
         validos = base[informado[a] & informado[b]]
@@ -145,7 +135,7 @@ def gerar_figuras(base: pd.DataFrame, semanal: pd.DataFrame, por_uf: pd.DataFram
 
 
 def analisar(base: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Descrições usam a base toda; associações com o desfecho, só o treino."""
+    # Associações com o desfecho usam só o treino, para o teste não influenciar escolhas
     treino = base[base["particao"] == "treino"]
     distribuicao = distribuicao_por_classe(treino)
     semanal = _proporcao_por(base, "semana_epi")
