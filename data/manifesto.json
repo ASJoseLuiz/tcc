@@ -1,0 +1,65 @@
+{
+  "arquivo": "DENGBR26.csv",
+  "sha256": "cf480d64cf4f6f712fb944d0eb4a9a4d7d598cbbe53445e27a04cf836302126d",
+  "tamanho_bytes": 149124127,
+  "data_download": "2026-12-27",
+  "registros_brutos": 533102,
+  "registros_base_analitica": 383317,
+  "hospitalizados": 32083,
+  "particoes": {
+    "particao": {
+      "teste": {
+        "n": 76664,
+        "positivos": 6417
+      },
+      "treino": {
+        "n": 306653,
+        "positivos": 25666
+      }
+    },
+    "particao_temporal": {
+      "fora": {
+        "n": 34697,
+        "positivos": 2358
+      },
+      "teste": {
+        "n": 70891,
+        "positivos": 7158
+      },
+      "treino": {
+        "n": 277729,
+        "positivos": 22567
+      }
+    }
+  },
+  "inconsistencias_recodificadas": {
+    "gestante_sexo_masculino": 0,
+    "gestante_idade_incompativel": 98
+  },
+  "validacoes_aprovadas": [
+    "base não vazia",
+    "desfecho binário com as duas classes",
+    "preditores sem valores nulos",
+    "idade entre 0 e 110",
+    "intervalo entre 0 e 30 dias",
+    "nenhum alarme ou metadado entre os preditores",
+    "partições apenas treino/teste",
+    "teste com ~20% e mesma proporção de positivos",
+    "treino temporal anterior ao teste"
+  ],
+  "alertas": [
+    "nenhum registro descartado (CLASSI_FIN 5) no arquivo: a base com todas as notificações é idêntica à principal"
+  ],
+  "semente": 42,
+  "python": "3.14.11",
+  "bibliotecas": {
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "pyarrow": "27.0.0",
+    "scikit-learn": "1.10.0",
+    "imbalanced-learn": "0.14.2",
+    "xgboost": "3.5.0",
+    "lightgbm": "4.7.0",
+    "shap": "0.54.1"
+  }
+}
