@@ -8,3 +8,8 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Dados e saídas reproduzíveis (o manifesto, com o hash, é versionado)
+data/raw/
+data/processed/
+reports/

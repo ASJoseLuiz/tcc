@@ -20,6 +20,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.utils.class_weight import compute_sample_weight
 
 from tcc import config
+from tcc.divisao import dividir_estratificado
 
 CONJUNTOS = ("principal", "com_alarme", "sem_leucopenia", "sem_contagens")
 BALANCEAMENTOS = ("nenhum", "pesos", "subamostragem", "smotenc")
@@ -43,9 +44,15 @@ def carregar_dados(
     particao: str,
     conjunto: str = "principal",
     esquema: str = "particao",  # ou "particao_temporal"
-    arquivo: Path = config.DIR_PROCESSADO / "base_analitica.parquet",
+    arquivo: Path = config.BASE_ANALITICA,
+    semente: int | None = None,
 ) -> tuple[pd.DataFrame, pd.Series]:
+    """Com semente, refaz a divisão 80/20 (análise de estabilidade, Seção 4.6)."""
     base = pd.read_parquet(arquivo)
+    if semente is not None:
+        if esquema != "particao":
+            raise ValueError("semente só se aplica à divisão estratificada.")
+        base["particao"] = dividir_estratificado(base[config.ALVO], semente)
     base = base[base[esquema] == particao]
     X = base[colunas_do_conjunto(base, conjunto)].copy()
     if conjunto == "sem_leucopenia":

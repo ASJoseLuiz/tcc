@@ -83,10 +83,16 @@ def razoes_de_chances(distribuicao: pd.DataFrame) -> pd.DataFrame:
 
 
 def v_de_cramer(base: pd.DataFrame) -> pd.DataFrame:
+    """Só registros com as duas variáveis informadas.
+
+    Poucas linhas 'nao_informado' em comum bastam para levar o V a ~0,7.
+    """
     linhas = []
+    informado = base[list(config.CATEGORICAS)] != "nao_informado"
     for a, b in combinations(config.CATEGORICAS, 2):
-        tabela = pd.crosstab(base[a], base[b]).to_numpy()
-        valor = association(tabela, method="cramer") if min(tabela.shape) > 1 else np.nan
+        validos = base[informado[a] & informado[b]]
+        tabela = pd.crosstab(validos[a], validos[b]).to_numpy()
+        valor = association(tabela, method="cramer") if min(tabela.shape, default=0) > 1 else np.nan
         linhas.append({"variavel_1": a, "variavel_2": b, "v_de_cramer": valor})
     return pd.DataFrame(linhas).sort_values("v_de_cramer", ascending=False)
 

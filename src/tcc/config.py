@@ -2,10 +2,16 @@
 
 from pathlib import Path
 
-ARQUIVO_BRUTO = Path("data/raw/DENGBR26.csv")
-DIR_PROCESSADO = Path("data/processed")
-DIR_TABELAS = Path("reports/tabelas")
-DIR_FIGURAS = Path("reports/figuras")
+# Caminhos absolutos: funcionam a partir de qualquer pasta (ex.: notebooks/)
+RAIZ = Path(__file__).resolve().parents[2]
+ARQUIVO_BRUTO = RAIZ / "data/raw/DENGBR26.csv"
+DIR_PROCESSADO = RAIZ / "data/processed"
+BASE_ANALITICA = DIR_PROCESSADO / "base_analitica.parquet"
+BASE_TODAS = DIR_PROCESSADO / "base_todas_notificacoes.parquet"
+# Fora de data/processed e versionado no git: apagar os derivados não perde o hash
+MANIFESTO = RAIZ / "data/manifesto.json"
+DIR_TABELAS = RAIZ / "reports/tabelas"
+DIR_FIGURAS = RAIZ / "reports/figuras"
 
 SEMENTE = 42
 PROPORCAO_TESTE = 0.20

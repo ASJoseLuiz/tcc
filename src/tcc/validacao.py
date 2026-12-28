@@ -5,6 +5,26 @@ import pandas as pd
 from tcc import config
 
 
+def _divisao_estratificada_ok(base: pd.DataFrame) -> bool:
+    teste = base["particao"] == "teste"
+    taxas = base.groupby("particao")[config.ALVO].mean()
+    return bool(
+        abs(teste.mean() - config.PROPORCAO_TESTE) < 0.01 and taxas.max() - taxas.min() < 0.01
+    )
+
+
+def _divisao_temporal_ok(base: pd.DataFrame) -> bool:
+    """Treino inteiro antes do teste, com as duas classes em ambos."""
+    grupos = base.groupby("particao_temporal")
+    if not {"treino", "teste"} <= set(grupos.groups):
+        return False
+    semanas, classes = grupos["semana_epi"], grupos[config.ALVO].nunique()
+    return bool(
+        semanas.max()["treino"] < semanas.min()["teste"]
+        and classes["treino"] == classes["teste"] == 2
+    )
+
+
 def validar(base: pd.DataFrame) -> list[str]:
     preditores = list(config.PREDITORES)
     checagens = {
@@ -20,6 +40,8 @@ def validar(base: pd.DataFrame) -> list[str]:
             for c in preditores
         ),
         "partições apenas treino/teste": set(base["particao"].unique()) == {"treino", "teste"},
+        "teste com ~20% e mesma proporção de positivos": _divisao_estratificada_ok(base),
+        "treino temporal anterior ao teste": _divisao_temporal_ok(base),
     }
     falhas = [nome for nome, ok in checagens.items() if not ok]
     if falhas:

@@ -10,15 +10,18 @@ requires-python = ">=3.14"
 dependencies = [
     "imbalanced-learn>=0.14.2",
     "lightgbm>=4.7.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
     "pandas>=3.1.2",
     "pyarrow>=27.0.0",
     "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
     "shap>=0.54.1",
     "xgboost>=3.5.0",
 ]
 
 [project.scripts]
-tcc = "tcc:main"
+tcc = "tcc.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
